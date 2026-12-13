@@ -90,6 +90,7 @@ main{
   color:var(--mute);
 }
 </style>
+<link rel="stylesheet" href="preview-gallery.css?v=1">
 </head>
 
 <body>
@@ -103,7 +104,19 @@ main{
 
   <section class="products">
     <div class="card">
-      <img src="assets/two-faced-mink-headband-hero.jpg" alt="">
+      <div class="preview-gallery" role="group" aria-label="Reversible Mink Headband image gallery">
+        <div class="preview-track" tabindex="0" aria-label="Reversible Mink Headband photos; swipe or use arrow keys">
+          <img src="assets/two-faced-mink-headband-hero.jpg" alt="Reversible Mink Headband — view 1" decoding="async" draggable="false">
+          <img src="assets/two-faced-mink-headband-1.jpg" alt="Reversible Mink Headband — view 2" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/two-faced-mink-headband-2.jpg" alt="Reversible Mink Headband — view 3" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/two-faced-mink-headband-3.jpg" alt="Reversible Mink Headband — view 4" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="preview-controls">
+          <button type="button" data-prev aria-label="Previous Reversible Mink Headband image" disabled>‹</button>
+          <output aria-live="polite">1 / 4</output>
+          <button type="button" data-next aria-label="Next Reversible Mink Headband image">›</button>
+        </div>
+      </div>
       <div class="info">
         <h3>Reversible Mink Headband</h3>
         <span>Preview Only</span>
@@ -111,7 +124,19 @@ main{
     </div>
 
     <div class="card">
-      <img src="assets/blu1.jpg" alt="">
+      <div class="preview-gallery" role="group" aria-label="Fox Tail Charm image gallery">
+        <div class="preview-track" tabindex="0" aria-label="Fox Tail Charm photos; swipe or use arrow keys">
+          <img src="assets/blu1.JPG" alt="Fox Tail Charm — view 1" decoding="async" draggable="false">
+          <img src="assets/blu2.JPG" alt="Fox Tail Charm — view 2" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/blu3.JPG" alt="Fox Tail Charm — view 3" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/blu4.JPG" alt="Fox Tail Charm — view 4" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="preview-controls">
+          <button type="button" data-prev aria-label="Previous Fox Tail Charm image" disabled>‹</button>
+          <output aria-live="polite">1 / 4</output>
+          <button type="button" data-next aria-label="Next Fox Tail Charm image">›</button>
+        </div>
+      </div>
       <div class="info">
         <h3>Fox Tail Charm</h3>
         <span>Preview Only</span>
@@ -119,7 +144,20 @@ main{
     </div>
 
     <div class="card">
-      <img src="assets/After Hours Muff Bag 4.jpg" alt="">
+      <div class="preview-gallery" role="group" aria-label="Fur Muff Bag image gallery">
+        <div class="preview-track" tabindex="0" aria-label="Fur Muff Bag photos; swipe or use arrow keys">
+          <img src="assets/After%20Hours%20Muff%20Bag%204.jpg" alt="Fur Muff Bag — view 1" decoding="async" draggable="false">
+          <img src="assets/After%20hours%20muff%20bag.jpg" alt="Fur Muff Bag — view 2" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/After%20hours%20muff%20bag%202.jpg" alt="Fur Muff Bag — view 3" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/After%20hours%20muff%20bag%203.jpg" alt="Fur Muff Bag — view 4" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/After%20Hours%20Muff%20Bag5.jpg" alt="Fur Muff Bag — view 5" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="preview-controls">
+          <button type="button" data-prev aria-label="Previous Fur Muff Bag image" disabled>‹</button>
+          <output aria-live="polite">1 / 5</output>
+          <button type="button" data-next aria-label="Next Fur Muff Bag image">›</button>
+        </div>
+      </div>
       <div class="info">
         <h3>Fur Muff Bag</h3>
         <span>Preview Only</span>
@@ -132,5 +170,7 @@ main{
   </div>
 
 </main>
+<script src="preview-gallery.js?v=1" defer></script>
+<script src="app.js?v=20261213b"></script>
 </body>
 </html>

@@ -109,6 +109,7 @@ main{
 .fixed-header{ box-shadow:0 8px 30px rgba(0,0,0,.45); }
 
 </style>
+<link rel="stylesheet" href="preview-gallery.css?v=1">
 </head>
 
 <body class="page-shop">
@@ -142,7 +143,19 @@ main{
     </div>
 
     <div class="card">
-      <img src="assets/two-faced-mink-headband-hero.jpg" alt="">
+      <div class="preview-gallery" role="group" aria-label="Reversible Mink Headband image gallery">
+        <div class="preview-track" tabindex="0" aria-label="Reversible Mink Headband photos; swipe or use arrow keys">
+          <img src="assets/two-faced-mink-headband-hero.jpg" alt="Reversible Mink Headband — view 1" decoding="async" draggable="false">
+          <img src="assets/two-faced-mink-headband-1.jpg" alt="Reversible Mink Headband — view 2" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/two-faced-mink-headband-2.jpg" alt="Reversible Mink Headband — view 3" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/two-faced-mink-headband-3.jpg" alt="Reversible Mink Headband — view 4" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="preview-controls">
+          <button type="button" data-prev aria-label="Previous Reversible Mink Headband image" disabled>‹</button>
+          <output aria-live="polite">1 / 4</output>
+          <button type="button" data-next aria-label="Next Reversible Mink Headband image">›</button>
+        </div>
+      </div>
       <div class="meta">
         <h3>Reversible Mink Headband</h3>
         <span>Preview only</span>
@@ -150,7 +163,19 @@ main{
     </div>
 
     <div class="card">
-      <img src="assets/blu1.JPG" alt="">
+      <div class="preview-gallery" role="group" aria-label="Kiss My Fox Tail Charm image gallery">
+        <div class="preview-track" tabindex="0" aria-label="Kiss My Fox Tail Charm photos; swipe or use arrow keys">
+          <img src="assets/blu1.JPG" alt="Kiss My Fox Tail Charm — view 1" decoding="async" draggable="false">
+          <img src="assets/blu2.JPG" alt="Kiss My Fox Tail Charm — view 2" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/blu3.JPG" alt="Kiss My Fox Tail Charm — view 3" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/blu4.JPG" alt="Kiss My Fox Tail Charm — view 4" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="preview-controls">
+          <button type="button" data-prev aria-label="Previous Kiss My Fox Tail Charm image" disabled>‹</button>
+          <output aria-live="polite">1 / 4</output>
+          <button type="button" data-next aria-label="Next Kiss My Fox Tail Charm image">›</button>
+        </div>
+      </div>
       <div class="meta">
         <h3>Kiss My Fox Tail Charm</h3>
         <span>Preview only</span>
@@ -158,7 +183,24 @@ main{
     </div>
 
     <div class="card">
-      <img src="assets/dont-check-my-bank-account-wallet1.JPG" alt="">
+      <div class="preview-gallery" role="group" aria-label="Dont Check My Bank Account Wallet image gallery">
+        <div class="preview-track" tabindex="0" aria-label="Dont Check My Bank Account Wallet photos; swipe or use arrow keys">
+          <img src="assets/dont-check-my-bank-account-wallet1.JPG" alt="Dont Check My Bank Account Wallet — view 1" decoding="async" draggable="false">
+          <img src="assets/dont-check-my-bank-account-wallet-cover.jpg" alt="Dont Check My Bank Account Wallet — view 2" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/dont-check-my-bank-account-wallet-open.jpg" alt="Dont Check My Bank Account Wallet — view 3" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/dont-check-my-bank-account-wallet-side.jpg" alt="Dont Check My Bank Account Wallet — view 4" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/dont-check-my-bank-account-wallet4.JPG" alt="Dont Check My Bank Account Wallet — view 5" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/dont-check-my-bank-account-wallet5.JPG" alt="Dont Check My Bank Account Wallet — view 6" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/dont-check-my-bank-account-wallet6.jpg" alt="Dont Check My Bank Account Wallet — view 7" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/dont-check-my-bank-account-wallet7.jpg" alt="Dont Check My Bank Account Wallet — view 8" loading="lazy" decoding="async" draggable="false">
+          <img src="assets/dont-check-my-bank-account-wallet9.jpg" alt="Dont Check My Bank Account Wallet — view 9" loading="lazy" decoding="async" draggable="false">
+        </div>
+        <div class="preview-controls">
+          <button type="button" data-prev aria-label="Previous Dont Check My Bank Account Wallet image" disabled>‹</button>
+          <output aria-live="polite">1 / 9</output>
+          <button type="button" data-next aria-label="Next Dont Check My Bank Account Wallet image">›</button>
+        </div>
+      </div>
       <div class="meta">
         <h3>Dont Check My Bank Account Wallet</h3>
         <span>Preview only</span>
@@ -172,7 +214,7 @@ main{
 
 </main>
 
-<script src="app.js"></script>
+<script src="app.js?v=20261213b"></script>
 
 <!-- Header loader & sticky fallback -->
 <script>
@@ -228,5 +270,6 @@ main{
 })();
 </script>
 
+<script src="preview-gallery.js?v=1" defer></script>
 </body>
 </html>
