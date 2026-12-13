@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:'Pre
 background-size:40px 40px;opacity:.35;transform:perspective(900px) rotateX(60deg)}
 #logo{max-width:min(420px,70vw);margin:0 16px 18px;z-index:1;animation:glow 2s ease-in-out infinite alternate}
 @keyframes glow{from{text-shadow:0 0 8px #ff5a5a,0 0 16px #00e0c6}to{text-shadow:0 0 20px #ff5a5a,0 0 40px #00e0c6}}
-#press{font-size:14px;letter-spacing:2px;margin-top:16px;display:none;z-index:1;animation:blink 1s steps(2,start) infinite;color:var(--ink-bright);text-shadow:0 2px 12px rgba(0,0,0,.45)}
+#press{font:inherit;font-size:14px;letter-spacing:2px;margin-top:16px;padding:0;border:0;background:transparent;display:none;z-index:1;animation:blink 1s steps(2,start) infinite;color:var(--ink-bright);text-shadow:0 2px 12px rgba(0,0,0,.45);cursor:pointer}
 @keyframes blink{to{visibility:hidden}}
 .fade{animation:fadeout .8s forwards}
 @keyframes fadeout{to{opacity:0;visibility:hidden}}
@@ -121,7 +121,7 @@ input, textarea, [contenteditable="true"] { cursor: text !important; }
   <div id="emailMsg" class="msg"></div>
 </div>
 
-<div id="press" aria-hidden="true">PRESS START</div>
+<button id="press" type="button" aria-label="Press start to enter the home page">PRESS START</button>
 
 <div class="util">Not you? <a id="resetLink">reset intro</a></div>
 <div class="footer-hint">Click or press any key to enter.</div>
@@ -276,6 +276,13 @@ function enter(){
   if (onAccount) return;
   if (onCard) return;
   if (onGame && !rpsResolved) return;
+
+  if (user.skipped && !user.lastSin) {
+    user.lastSin = 'guest';
+    user.skipped = false;
+    user.allowedFeatures = ['landing', 'confess', 'view_all_sins', 'view_redemption'];
+    saveUser();
+  }
 
   sessionStorage.setItem('stp_from_cover','1');
   document.body.classList.add('fade');
