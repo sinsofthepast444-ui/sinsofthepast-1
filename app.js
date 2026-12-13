@@ -9,6 +9,7 @@ const cr = document.createElement('div');
 const cd = document.createElement('div');
 cr.className = 'cursor';
 cd.className = 'cursor dot';
+cr.style.pointerEvents = cd.style.pointerEvents = 'none';
 document.body.append(cr, cd);
 
 window.addEventListener('mousemove', (e) => {
@@ -96,6 +97,15 @@ document.addEventListener('DOMContentLoaded', updateBadge);
   const PREF = 'stp_music_on';
   const TARGET_VOLUME = 0.6;
   let waitingForGesture = false;
+  let musicPreference;
+  function getMusicPreference() {
+    if (musicPreference !== undefined) return musicPreference;
+    try { return localStorage.getItem(PREF); } catch (_) { return null; }
+  }
+  function setMusicPreference(value) {
+    musicPreference = value;
+    try { localStorage.setItem(PREF, value); } catch (_) {}
+  }
 
   const audio = new Audio(TRACK);
   audio.loop = true;
@@ -103,7 +113,7 @@ document.addEventListener('DOMContentLoaded', updateBadge);
   audio.volume = 0;
 
   function syncButtons() {
-    const isMuted = localStorage.getItem(PREF) === '0';
+    const isMuted = getMusicPreference() === '0';
     document.querySelectorAll('#musicToggle').forEach((btn) => {
       btn.textContent = isMuted ? 'Unmute' : 'Mute';
       btn.setAttribute('aria-pressed', isMuted ? 'true' : 'false');
@@ -127,12 +137,12 @@ document.addEventListener('DOMContentLoaded', updateBadge);
     btn.id = 'musicToggle';
     btn.className = 'music-toggle';
     btn.addEventListener('click', () => {
-      const isMuted = localStorage.getItem(PREF) === '0';
+      const isMuted = getMusicPreference() === '0';
       if (isMuted) {
-        localStorage.setItem(PREF, '1');
+        setMusicPreference('1');
         start();
       } else {
-        localStorage.setItem(PREF, '0');
+        setMusicPreference('0');
         clearInterval(audio.__fadeT);
         audio.pause();
         waitingForGesture = false;
@@ -157,7 +167,7 @@ document.addEventListener('DOMContentLoaded', updateBadge);
   }
 
   async function start() {
-    if (localStorage.getItem(PREF) === '0') {
+    if (getMusicPreference() === '0') {
       syncButtons();
       return;
     }
@@ -176,13 +186,13 @@ document.addEventListener('DOMContentLoaded', updateBadge);
 
   function startOnGesture() {
     waitingForGesture = false;
-    if (localStorage.getItem(PREF) !== '0') start();
+    if (getMusicPreference() !== '0') start();
   }
 
   function bootMusic() {
     ensureButton();
     syncButtons();
-    if (localStorage.getItem(PREF) === '0') {
+    if (getMusicPreference() === '0') {
       audio.pause();
       return;
     }
@@ -193,7 +203,7 @@ document.addEventListener('DOMContentLoaded', updateBadge);
   window.addEventListener('stp:header:ready', ensureButton);
 
   document.addEventListener('keydown', (e) => {
-    if (e.key.toLowerCase() !== 'm') return;
+    if (e.key.toLowerCase() !== 'm' || e.target.closest?.('input,textarea,[contenteditable]')) return;
     const btn = document.getElementById('musicToggle');
     if (btn) btn.click();
   });

@@ -466,15 +466,14 @@ body{
     } catch (err) { console.warn('Header load failed', err); }
   })();
 
-  let user = JSON.parse(localStorage.getItem('user')) || { 
-    lastSin: null, skipped: false, allowedFeatures: [], email: null 
-  };
+  // Storage is optional; it must never send visitors back to the intro.
+  let user = {};
+  try {
+    const stored = JSON.parse(localStorage.getItem('user'));
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) user = stored;
+  } catch (_) {}
 
-  if(user.skipped && !user.lastSin) {
-    window.location.href = 'index.html?access=denied';
-  }
-
-  if(user.lastSin && !user.skipped) {
+  if(user.lastSin && user.lastSin !== 'guest' && !user.skipped) {
     const greet = document.getElementById('sin-greet');
     if(greet) {
       greet.style.display = 'block';
