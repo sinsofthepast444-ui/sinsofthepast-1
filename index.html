@@ -8,14 +8,19 @@
 <style>
 :root{--ink:#d9dce2;--mute:#b8bec8;--ink-bright:#f1f4f8;--line:rgba(217,220,226,.18)}
 html,body{margin:0;height:100%;background:#000;color:var(--ink);font-family:'Press Start 2P',monospace;overflow:hidden;display:flex;align-items:center;justify-content:center;flex-direction:column}
-#grid{position:absolute;inset:0;background:
+#grid{pointer-events:none;position:absolute;inset:0;background:
   linear-gradient(#111 1px,transparent 1px),
   linear-gradient(90deg,#111 1px,transparent 1px);
 background-size:40px 40px;opacity:.35;transform:perspective(900px) rotateX(60deg)}
 #logo{max-width:min(420px,70vw);margin:0 16px 18px;z-index:1;animation:glow 2s ease-in-out infinite alternate}
 @keyframes glow{from{text-shadow:0 0 8px #ff5a5a,0 0 16px #00e0c6}to{text-shadow:0 0 20px #ff5a5a,0 0 40px #00e0c6}}
 #press{font:inherit;font-size:14px;letter-spacing:2px;margin-top:16px;padding:0;border:0;background:transparent;display:none;z-index:1;animation:blink 1s steps(2,start) infinite;color:var(--ink-bright);text-shadow:0 2px 12px rgba(0,0,0,.45);cursor:pointer}
-@keyframes blink{to{visibility:hidden}}
+@keyframes blink{to{opacity:.3}}
+#press{position:relative;text-decoration:none;padding:12px 8px;touch-action:manipulation}
+#press:focus-visible{outline:2px solid #00e0c6;animation:none}
+.card{box-sizing:border-box;max-height:65vh;overflow-y:auto}
+.card input{box-sizing:border-box}
+@media (prefers-reduced-motion:reduce){#press,#logo,.fade{animation:none}}
 .fade{animation:fadeout .8s forwards}
 @keyframes fadeout{to{opacity:0;visibility:hidden}}
 
@@ -121,10 +126,10 @@ input, textarea, [contenteditable="true"] { cursor: text !important; }
   <div id="emailMsg" class="msg"></div>
 </div>
 
-<button id="press" type="button" aria-label="Press start to enter the home page">PRESS START</button>
+<a id="press" href="./home.html" data-no-swup aria-label="Press start to enter the home page">PRESS START</a>
 
 <div class="util">Not you? <a id="resetLink">reset intro</a></div>
-<div class="footer-hint">Click or press any key to enter.</div>
+<div class="footer-hint">Click PRESS START or press Enter to enter.</div>
 
 <script>
 /* ---------- Intro + Mini-game (Best 2 of 3) ---------- */
@@ -159,18 +164,41 @@ let round = 1;
 let rpsResolved = false;
 
 // User data
-const user = JSON.parse(localStorage.getItem('user')) || {
+const introMemory = new Map();
+function introGet(key) {
+  if (introMemory.has(key)) return introMemory.get(key);
+  try { return localStorage.getItem(key); } catch (_) { return null; }
+}
+function introSet(key, value) {
+  introMemory.set(key, value);
+  try { localStorage.setItem(key, value); } catch (_) {}
+}
+function introRemove(key) {
+  introMemory.set(key, null);
+  try { localStorage.removeItem(key); } catch (_) {}
+}
+function introObject(key) {
+  try {
+    const value = JSON.parse(introGet(key));
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : {};
+  } catch (_) { return {}; }
+}
+const user = Object.assign({
   lastSin: null,
   skipped: false,
   allowedFeatures: ['landing', 'confess', 'view_all_sins', 'view_redemption']
-};
+}, introObject('user'));
 
 function saveUser() {
-  localStorage.setItem('user', JSON.stringify(user));
+  introSet('user', JSON.stringify(user));
 }
 
+let navigating = false;
 function goToLanding() {
-  window.location.href = 'home.html';
+  if (navigating) return;
+  navigating = true;
+  try { sessionStorage.setItem('stp_from_cover','1'); } catch (_) {}
+  window.location.assign(press.href);
 }
 
 // Show/Hide helpers
@@ -214,7 +242,7 @@ saveBtn.onclick = () => {
   user.skipped = false;
   user.allowedFeatures = ['landing', 'confess', 'view_all_sins', 'view_redemption'];
   saveUser();
-  localStorage.setItem(KEY, val);
+  introSet(KEY, val);
   msg.textContent = '✓ Your sin has been recorded.';
   msg.style.display = 'block';
 
@@ -253,13 +281,13 @@ skipBtn.onclick = () => {
   user.skipped = true;
   user.allowedFeatures = ['landing', 'confess'];
   saveUser();
-  localStorage.setItem(KEY, 'none');
+  introSet(KEY, 'none');
   resetMatch();
   showGame();
 };
 
 // Init
-const saved = localStorage.getItem(KEY);
+const saved = introGet(KEY);
 if (!saved || forceReset) {
   showCard();
 } else {
@@ -267,38 +295,47 @@ if (!saved || forceReset) {
 }
 
 // ENTER SITE
+function pressReady() {
+  return accountCard.style.display === 'none' &&
+    card.style.display === 'none' && game.style.display === 'none' &&
+    emailCard.style.display === 'none' && press.style.display === 'block';
+}
 function enter(){
-  const onAccount = accountCard.style.display !== 'none';
-  const onCard  = card.style.display !== 'none';
-  const onGame  = game.style.display !== 'none';
-  const onPress = press.style.display !== 'none';
-
-  if (onAccount) return;
-  if (onCard) return;
-  if (onGame && !rpsResolved) return;
-
+  if (!pressReady() || navigating) return;
   if (user.skipped && !user.lastSin) {
     user.lastSin = 'guest';
     user.skipped = false;
     user.allowedFeatures = ['landing', 'confess', 'view_all_sins', 'view_redemption'];
     saveUser();
   }
-
-  sessionStorage.setItem('stp_from_cover','1');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    goToLanding();
+    return;
+  }
+  navigating = true;
   document.body.classList.add('fade');
-  setTimeout(() => window.location.replace('./home.html'), 700);
+  setTimeout(() => { navigating = false; goToLanding(); }, 700);
 }
-
-// Allow enter on any key or click
-document.addEventListener('keydown', enter);
-document.addEventListener('click', enter);
+press.addEventListener('click', e => {
+  if (!pressReady() || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  enter();
+});
+document.addEventListener('keydown', e => {
+  if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  if (!pressReady() || (e.target !== press && e.target.closest?.('input,textarea,button,a,[contenteditable]'))) return;
+  e.preventDefault();
+  enter();
+});
 
 // Reset helper
 document.getElementById('resetLink').onclick = (e) => {
   e.preventDefault();
-  localStorage.removeItem(KEY);
+  introRemove(KEY);
   resetMatch();
-  showCard();
+  emailCard.style.display = 'none';
+  if (accountCard.style.display === 'none') showCard();
 };
 
 /* ----- Best-of-3 Mini-game ----- */
@@ -319,6 +356,7 @@ function updateHUD(){
 }
 
 function resolveRound(player){
+  if (rpsResolved) return;
   const comp = moves[Math.floor(Math.random() * moves.length)];
   const res = resultFor(player, comp);
 
@@ -340,14 +378,12 @@ function resolveRound(player){
     const who = (pWins === 2) ? "🔥 You win — the Reaper grants you passage!" : "💀 The Reaper claims victory.";
     resultEl.innerHTML += `<br>${who}`;
     setTimeout(() => {
-      // The existing homepage rejects a skipped, unconfessed visitor.
-      // Marking guest passage here keeps the original mini-game flow intact
-      // without sending the visitor back to this index page.
+      if (!rpsResolved || game.style.display === 'none') return;
       user.lastSin = 'guest';
       user.skipped = false;
       user.allowedFeatures = ['landing', 'confess', 'view_all_sins', 'view_redemption'];
       saveUser();
-      enter();
+      goToLanding();
     }, 1100);
     return;
   }
@@ -382,7 +418,7 @@ updateHUD();
   const message = document.getElementById('accountMsg');
   const accountsKey = 'sop_accounts';
   const sessionKey = 'sop_session';
-  const encoder = new TextEncoder();
+  const encoder = typeof TextEncoder === 'function' ? new TextEncoder() : null;
   let mode = 'create';
 
   function readAccounts(){
@@ -393,8 +429,8 @@ updateHUD();
   }
 
   function readSession(){
-    try{ return JSON.parse(localStorage.getItem(sessionKey) || 'null') }
-    catch(error){ return null }
+    const session = introObject(sessionKey);
+    return session.type === 'guest' || session.type === 'account' ? session : null;
   }
 
   function base64(bytes){
@@ -409,7 +445,7 @@ updateHUD();
   }
 
   async function hashPassword(password, salt){
-    if(!window.crypto?.subtle) throw new Error('secure-context-required');
+    if(!encoder || !window.crypto?.subtle) throw new Error('secure-context-required');
     const key = await window.crypto.subtle.importKey('raw', encoder.encode(password), {name:'PBKDF2'}, false, ['deriveBits']);
     const bits = await window.crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:120000, hash:'SHA-256'}, key, 256);
     return base64(new Uint8Array(bits));
@@ -434,20 +470,18 @@ updateHUD();
   }
 
   function grantAccess(session){
-    localStorage.setItem(sessionKey, JSON.stringify(session));
-    let user = {};
-    try{ user = JSON.parse(localStorage.getItem('user') || '{}') || {} }catch(error){ user = {} }
+    introSet(sessionKey, JSON.stringify(session));
     user.skipped = false;
     user.email = session.email || user.email || null;
     user.allowedFeatures = ['landing', 'confess', 'view_all_sins', 'view_redemption'];
-    localStorage.setItem('user', JSON.stringify(user));
+    saveUser();
   }
 
   function unlockIntro(){
     accountCard.style.display = 'none';
     emailCard.style.display = 'none';
     const reset = new URLSearchParams(window.location.search).get('reset') === '1';
-    if(!localStorage.getItem('stp_sin') || reset) showCard();
+    if(!introGet(KEY) || reset) showCard();
     else showPress();
   }
 
@@ -511,7 +545,7 @@ updateHUD();
 </script>
 
 <!-- Optional: only if you need global JS here -->
-<script src="app.js"></script>
+<script src="app.js?v=20261213b"></script>
 <div class="cursor"></div>
 <script>
   const cursor = document.querySelector('.cursor');
