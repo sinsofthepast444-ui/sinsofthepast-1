@@ -1,0 +1,490 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sins of the Past — Home</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='75' font-size='75' fill='%23ff5a5a'>†</text></svg>">
+<style>
+:root{
+  --bg: #000;
+  --ink: #d9dce2;
+  --mute: #b8bec8;
+  --line: rgba(217,220,226,.18);
+  --ink-bright: #f1f4f8;
+  --shadow: 0 20px 60px rgba(0,0,0,.4);
+  --shadow2: 0 8px 24px rgba(0,0,0,.3);
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  height:100%;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'Press Start 2P',monospace;
+  overflow-x:hidden;
+}
+
+body{
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+}
+
+/* ===== HEADER ===== */
+#siteHeader{
+  position:sticky;
+  top:0;
+  z-index:1000;
+  backdrop-filter:blur(10px);
+  background:rgba(0,0,0,.8);
+  border-bottom:1px solid var(--line);
+}
+
+/* ===== HERO ===== */
+.hero{
+  position:relative;
+  margin:60px auto;
+  padding:0 24px;
+  max-width:780px;
+  text-align:center;
+}
+
+.hero .inner{
+  position:relative;
+  z-index:1;
+}
+
+.kicker{
+  font-size:10px;
+  letter-spacing:.3em;
+  text-transform:uppercase;
+  opacity:.55;
+  margin:0 0 16px;
+  color:var(--ink-bright);
+  text-shadow:0 2px 12px rgba(0,0,0,.45);
+}
+
+.hero h1{
+  margin:0 0 20px;
+  font-size:clamp(32px, 5vw, 56px);
+  letter-spacing:.05em;
+  line-height:1.1;
+  text-transform:uppercase;
+  font-weight:700;
+  color:var(--ink-bright);
+  text-shadow:0 3px 20px rgba(0,0,0,.5);
+}
+
+.lead{
+  margin:0 auto 28px;
+  max-width:64ch;
+  color:var(--mute);
+  font-size:13px;
+  letter-spacing:.02em;
+  line-height:1.8;
+  font-weight:400;
+  text-shadow:0 3px 16px rgba(0,0,0,.38);
+  transition:color .15s ease, transform .12s ease;
+}
+.lead:hover{
+  color:var(--ink-bright);
+  transform:translateY(-2px);
+}
+
+#sin-greet{
+  font-size:11px;
+  color:#00e0c6;
+  text-shadow:0 0 12px rgba(0,224,198,.5);
+  margin:0 auto 20px;
+  padding:14px 16px;
+  border:1px solid rgba(0,224,198,.4);
+  border-radius:8px;
+  background:rgba(0,224,198,.05);
+  display:none;
+  max-width:600px;
+  line-height:1.6;
+}
+
+/* ===== CTA ===== */
+.cta{
+  display:flex;
+  gap:12px;
+  justify-content:center;
+  flex-wrap:wrap;
+  margin:28px 0 0;
+}
+
+.btn{
+  padding:12px 20px;
+  border-radius:4px;
+  border:1px solid var(--line);
+  background:transparent;
+  color:var(--ink);
+  cursor:pointer;
+  font-size:10px;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  text-decoration:none;
+  font-weight:600;
+  transition:all .2s ease;
+  display:inline-block;
+}
+
+.btn:hover{
+  border-color:rgba(255,255,255,.3);
+  background:rgba(255,255,255,.03);
+}
+
+.btn.primary{
+  background:#ff5a5a;
+  border-color:#ff5a5a;
+  color:#000;
+  font-weight:700;
+}
+
+.btn.primary:hover{
+  background:#ff7a7a;
+  border-color:#ff7a7a;
+}
+
+.btn.ghost{
+  opacity:.7;
+}
+
+.btn.ghost:hover{
+  opacity:1;
+}
+
+/* ===== BADGES ===== */
+.hero-notes{
+  margin:20px 0 0;
+  display:flex;
+  justify-content:center;
+  gap:16px;
+  flex-wrap:wrap;
+}
+
+.badge{
+  border:1px solid var(--line);
+  padding:6px 12px;
+  border-radius:3px;
+  font-size:8px;
+  letter-spacing:.12em;
+  opacity:.5;
+  background:transparent;
+  text-transform:uppercase;
+}
+
+/* ===== MARQUEE ===== */
+.marquee{
+  width:100%;
+  overflow:hidden;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  background:rgba(0,0,0,.4);
+  padding:24px 0;
+  margin:60px 0;
+}
+
+.marquee .track{
+  display:flex;
+  animation:scroll 28s linear infinite;
+  white-space:nowrap;
+}
+
+.marquee span{
+  font-size:16px;
+  letter-spacing:.15em;
+  color:#ffd166;
+  opacity:.8;
+  padding:0 40px;
+  text-transform:uppercase;
+  text-shadow:0 4px 16px rgba(255,209,102,0.2);
+  font-weight:600;
+}
+
+@keyframes scroll{
+  0%{ transform:translateX(0); }
+  100%{ transform:translateX(-100%); }
+}
+
+/* ===== BANNER ===== */
+.banner{
+  margin:60px auto;
+  width:min(100% - 48px, 1100px);
+}
+
+.banner img{
+  display:block;
+  width:100%;
+  height:auto;
+  filter:contrast(1.05) brightness(.98);
+}
+
+
+
+.banner:hover img{
+  transform:scale(1.02);
+  filter:brightness(1.08);
+}
+
+/* ===== SECTION ===== */
+.section{
+  margin:60px auto;
+  max-width:1100px;
+  width:100%;
+  padding:0 24px;
+}
+
+.section h2{
+  font-size:clamp(16px, 2.5vw, 28px);
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  margin:0 0 32px;
+  font-weight:600;
+  opacity:.9;
+}
+
+/* ===== GRID ===== */
+.grid{
+  display:grid;
+  gap:24px;
+  grid-template-columns:repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.card{
+  border-radius:0;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:transparent;
+  transition:all .25s ease;
+}
+
+.card:hover{
+  border-color:rgba(255,255,255,.15);
+}
+
+.card .img{
+  width:100%;
+  aspect-ratio:3/4;
+  background:#0a0a0a;
+  overflow:hidden;
+  display:block;
+}
+
+.card .img img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.card .meta{
+  padding:16px 0;
+}
+
+.card h3{
+  margin:0 0 8px;
+  font-size:11px;
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  font-weight:600;
+}
+
+.muted{
+  color:var(--mute);
+  font-size:10px;
+  line-height:1.6;
+  opacity:.7;
+}
+
+/* ===== FOOTER ===== */
+.footer{
+  margin-top:auto;
+  padding:32px 24px;
+  text-align:center;
+  border-top:1px solid var(--line);
+  color:var(--mute);
+  font-size:9px;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  opacity:.5;
+}
+
+/* ===== CURSOR ===== */
+.cursor{
+  pointer-events:none;
+  position:fixed;
+  width:8px;
+  height:8px;
+  background:rgba(0,224,198,.3);
+  border:1px solid rgba(0,224,198,.6);
+  border-radius:50%;
+  z-index:9999;
+  mix-blend-mode:screen;
+  display:none;
+}
+
+@media (max-width:768px){
+  .grid{ grid-template-columns:1fr; }
+  .cta{ flex-direction:column; }
+  .btn{ width:100%; }
+  .hero{ margin:40px auto; }
+  .section{ padding:0 16px; }
+}
+
+.nav a{
+  opacity:.55;
+  transition: opacity .25s ease;
+}
+
+.nav a:hover{
+  opacity:1;
+}
+.nav a.active{
+  opacity:1;
+  color:#00e0c6;
+}
+</style>
+</head>
+
+<body class="page-home">
+  <!-- HEADER -->
+  <div id="siteHeader"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="inner">
+      <p class="kicker">SINS OF THE PAST™</p>
+      <h1>THE UNREPENTANT CUTS</h1>
+
+      <p id="sin-greet"></p>
+
+      <p class="lead">
+        Quiet luxury for the loud-minded.
+        Relics in fur, skin, silver, and story — made in small batches, built to outlive trends.
+      </p>
+
+      <div class="cta">
+        <a href="shop.html" class="btn primary">Enter the Shop</a>
+        <a href="about.html" class="btn">Read the Lore</a>
+        <a href="arcade.html" class="btn ghost">Play for Passage</a>
+      </div>
+
+      <div class="hero-notes">
+        <span class="badge">ARTISAN MADE</span>
+        <span class="badge">ETHICALLY SOURCED</span>
+        <span class="badge">NO RESTOCKS</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee" aria-hidden="true">
+    <div class="track"><span>★ LIMITED RUN ★ HANDMADE ★ SMALL BATCH ★ NO RESTOCKS ★</span><span>★ LIMITED RUN ★ HANDMADE ★ SMALL BATCH ★ NO RESTOCKS ★</span></div>
+  </div>
+
+  <!-- BANNER -->
+  <section class="banner">
+    <img src="assets/aw25.png" alt="AW25 campaign" onerror="this.style.display='none'">
+  </section>
+
+  <!-- FEATURED -->
+  <section class="section">
+    <h2>Featured</h2>
+    <div class="grid">
+      <!-- Products go here -->
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">© <span id="y"></span> Sins of the Past</footer>
+
+  <div class="cursor"></div>
+
+  <script src="app.js?v=20261213-2"></script>
+  <script>
+  (function(){
+  const cursor = document.querySelector('.cursor');
+  document.addEventListener('mousemove', e => {
+    if (!cursor) return;
+    cursor.style.display = 'block';
+    cursor.style.left = (e.clientX - 4) + 'px';
+    cursor.style.top = (e.clientY - 4) + 'px';
+  });
+
+  const y = document.getElementById('y');
+  if (y) y.textContent = new Date().getFullYear();
+
+  (async function(){
+    const mount = document.getElementById('siteHeader');
+    if (!mount) return;
+    try {
+      const res = await fetch('header.html', { cache: 'no-store' });
+      if (!res.ok) throw new Error('Header not found');
+      const tmp = document.createElement('div');
+      tmp.innerHTML = await res.text();
+      const sharedStyle = tmp.querySelector('style');
+      if (sharedStyle && !document.head.querySelector('[data-stp-header-style]')) {
+        const style = document.createElement('style');
+        style.setAttribute('data-stp-header-style', '1');
+        style.textContent = sharedStyle.textContent;
+        document.head.appendChild(style);
+      }
+      const header = tmp.querySelector('header') || tmp.querySelector('#siteHeader') || tmp.firstElementChild;
+      if (!header) throw new Error('Header markup missing');
+      mount.replaceWith(header);
+      header.id = 'siteHeader';
+      header.style.position = header.style.position || 'sticky';
+      header.style.top = header.style.top || '0';
+      header.style.zIndex = header.style.zIndex || '1000';
+
+      requestAnimationFrame(()=>{
+        const rect = header.getBoundingClientRect();
+        if (rect.top > 1) {
+          const h = header.offsetHeight || 64;
+          header.style.position = 'fixed';
+          header.style.left = '0';
+          header.style.right = '0';
+          header.style.top = '0';
+          document.body.style.paddingTop = h + 'px';
+          header.classList.add('fixed-header');
+        }
+        document.querySelectorAll('.nav a[data-nav]').forEach(a=>{
+          if (a.dataset.nav === 'home') {
+            a.classList.add('active');
+            a.setAttribute('aria-current','page');
+          } else {
+            a.classList.remove('active');
+            a.removeAttribute('aria-current');
+          }
+        });
+        window.dispatchEvent(new Event('stp:header:ready'));
+      });
+    } catch (err) { console.warn('Header load failed', err); }
+  })();
+
+  // A public landing page must remain usable even with restricted or invalid storage.
+  let user = { lastSin: null, skipped: false, allowedFeatures: [], email: null };
+  try {
+    const stored = JSON.parse(localStorage.getItem('user') || 'null');
+    if (stored && typeof stored === 'object' && !Array.isArray(stored)) Object.assign(user, stored);
+  } catch (_) { /* continue as a visitor */ }
+
+  // Do not send visitors back to the cover because of outdated guest state.
+
+  if(user.lastSin && !user.skipped) {
+    const greet = document.getElementById('sin-greet');
+    if(greet) {
+      greet.style.display = 'block';
+      const emailText = user.email ? ` (${user.email})` : '';
+      greet.textContent = `Welcome back, confessor${emailText}. Your sin has been recorded: "${user.lastSin}"`;
+    }
+  }
+  })();
+  </script>
+</body>
+</html>
