@@ -52,6 +52,18 @@ input, textarea, [contenteditable="true"] { cursor: text !important; }
 /* if you keep the visual follower .cursor, make sure it can't block clicks */
 .cursor { pointer-events:none; }
 
+
+/* Retro achievement HUD — separate from the existing entrance flow */
+#achievementToggle{position:fixed;top:12px;right:12px;z-index:12;border:1px solid #a5aaba;background:#080910;color:#f1f4f8;padding:12px;font:9px/1.6 'Press Start 2P',monospace;cursor:pointer;max-width:calc(100vw - 24px)}
+#achievementPanel{position:fixed;z-index:13;top:60px;right:12px;width:min(350px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;background:#080910;border:2px solid #cfd5df;box-shadow:0 14px 40px #000;padding:16px;box-sizing:border-box;font:10px/1.8 'Press Start 2P',monospace}
+#achievementPanel[hidden],#achievementToast[hidden]{display:none}
+#achievementPanel h2{font-size:11px;line-height:1.8;margin:0 0 12px}
+.achievementRow{padding:12px 0;border-top:1px solid #363b47;opacity:.58}
+.achievementRow.unlocked{opacity:1;color:#b8f5d8}
+.achievementRow strong{display:block;margin-bottom:6px;font-size:10px}
+.achievementRow span{font-size:8px;line-height:1.8}
+#achievementToast{position:fixed;z-index:20;bottom:48px;left:50%;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));box-sizing:border-box;border:2px solid #b8f5d8;background:#090d0d;color:#b8f5d8;padding:18px;text-align:center;font:10px/1.8 'Press Start 2P',monospace;box-shadow:0 12px 40px #000;pointer-events:none}
+@media(max-width:520px){#achievementToggle{font-size:8px;padding:9px}#achievementPanel{top:52px}}
 </style>
 </head>
 <body>
@@ -104,6 +116,7 @@ input, textarea, [contenteditable="true"] { cursor: text !important; }
     <div><span class="badge">You: <b id="pScore">0</b></span> <span class="badge">Reaper: <b id="rScore">0</b></span></div>
   </div>
   <p>Refuse to confess? Face the Reaper in <b>Rock · Paper · Scythe</b>!</p>
+  <p style="font-size:8px;color:var(--mute)">LEGENDARY DIFFICULTY · CHANCE TO DEFEAT THE REAPER: 0.03% PER MATCH</p>
   <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
     <button class="btn choice" data-move="rock">🪨 Rock</button>
     <button class="btn choice" data-move="paper">📜 Paper</button>
@@ -131,7 +144,63 @@ input, textarea, [contenteditable="true"] { cursor: text !important; }
 <div class="util">Not you? <a id="resetLink">reset intro</a></div>
 <div class="footer-hint">Click PRESS START or press Enter to enter.</div>
 
+<button id="achievementToggle" type="button" aria-expanded="false" aria-controls="achievementPanel">★ ACHIEVEMENTS <span id="achievementCount">0/3</span></button>
+<section id="achievementPanel" hidden aria-label="Your achievements">
+  <h2>THE REAPER'S LEDGER</h2>
+  <div class="achievementRow" data-achievement="confession"><strong>◈ CONFESSION COMPLETE</strong><span>State your last sin.</span></div>
+  <div class="achievementRow" data-achievement="reaper"><strong>⚔ DEFEATED THE REAPER</strong><span>Win Rock · Paper · Scythe.</span></div>
+  <div class="achievementRow" data-achievement="initiated"><strong>✦ THE INITIATED</strong><span>Create an account.</span></div>
+  <p style="font-size:8px;line-height:1.8;opacity:.65">Saved on this device. No account sync yet.</p>
+</section>
+<div id="achievementToast" role="status" aria-live="polite" hidden></div>
+
 <script>
+/* Achievements are optional and never block access. */
+const STPAchievements = (() => {
+  const key = 'stp_achievements_v1';
+  const labels = {confession:'CONFESSION COMPLETE',reaper:'DEFEATED THE REAPER',initiated:'THE INITIATED'};
+  const toggle = document.getElementById('achievementToggle');
+  const panel = document.getElementById('achievementPanel');
+  const toast = document.getElementById('achievementToast');
+  let earned = {};
+  try {
+    const parsed = JSON.parse(localStorage.getItem(key) || '{}');
+    if(parsed && typeof parsed === 'object' && !Array.isArray(parsed)) earned = parsed;
+  } catch (_) {}
+  let timer;
+  function render(){
+    document.querySelectorAll('[data-achievement]').forEach(el=>{
+      const unlocked = !!earned[el.dataset.achievement];
+      el.classList.toggle('unlocked',unlocked);
+      el.querySelector('strong').textContent = (unlocked ? '✓ ' : '🔒 ') + labels[el.dataset.achievement];
+    });
+    document.getElementById('achievementCount').textContent = Object.keys(labels).filter(id=>earned[id]).length+'/3';
+  }
+  function unlock(id){
+    if(!labels[id] || earned[id]) return;
+    earned[id] = new Date().toISOString();
+    try { localStorage.setItem(key,JSON.stringify(earned)); } catch(_){}
+    render();
+    toast.textContent = 'ACHIEVEMENT UNLOCKED: '+labels[id];
+    toast.hidden = false;
+    clearTimeout(timer);
+    timer = setTimeout(()=>{toast.hidden=true},3200);
+  }
+  toggle.addEventListener('click',()=>{
+    panel.hidden = !panel.hidden;
+    toggle.setAttribute('aria-expanded',String(!panel.hidden));
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape' && !panel.hidden){
+      panel.hidden=true;
+      toggle.setAttribute('aria-expanded','false');
+      toggle.focus();
+    }
+  });
+  render();
+  return {unlock};
+})();
+
 /* ---------- Intro + Mini-game (Best 2 of 3) ---------- */
 const KEY='stp_sin';
 const params = new URLSearchParams(location.search);
@@ -162,6 +231,7 @@ let pWins = 0;
 let rWins = 0;
 let round = 1;
 let rpsResolved = false;
+let matchOutcomes = [];
 
 // User data
 const introMemory = new Map();
@@ -225,6 +295,31 @@ function resetMatch() {
   rWins = 0;
   round = 1;
   rpsResolved = false;
+  // Exactly 3 winning tickets in 10,000 equally likely draws (0.03%).
+  // Use rejection sampling to avoid modulo bias in 32-bit random values.
+  function drawTicket() {
+    const range = 10000;
+    const upper = 0x100000000;
+    const limit = Math.floor(upper / range) * range;
+    let value;
+    do {
+      if (globalThis.crypto && typeof crypto.getRandomValues === 'function') {
+        const bytes = new Uint32Array(1);
+        crypto.getRandomValues(bytes);
+        value = bytes[0];
+      } else {
+        value = Math.floor(Math.random() * upper);
+      }
+    } while (value >= limit);
+    return value % range;
+  }
+  const playerWinsMatch = drawTicket() < 3;
+  // The best-of-three still plays out; the Reaper's difficulty determines
+  // the match result, with a variable sequence of rounds for dramatic pacing.
+  const extraRound = Math.random() < 0.5;
+  matchOutcomes = playerWinsMatch
+    ? (extraRound ? ['lose', 'win', 'win'] : ['win', 'win'])
+    : (extraRound ? ['win', 'lose', 'lose'] : ['lose', 'lose']);
   resultEl.style.display = 'none';
   resultEl.innerHTML = '';
   updateHUD();
@@ -243,6 +338,7 @@ saveBtn.onclick = () => {
   user.allowedFeatures = ['landing', 'confess', 'view_all_sins', 'view_redemption'];
   saveUser();
   introSet(KEY, val);
+  STPAchievements.unlock('confession');
   msg.textContent = '✓ Your sin has been recorded.';
   msg.style.display = 'block';
 
@@ -357,26 +453,27 @@ function updateHUD(){
 
 function resolveRound(player){
   if (rpsResolved) return;
-  const comp = moves[Math.floor(Math.random() * moves.length)];
-  const res = resultFor(player, comp);
+  const desiredResult = matchOutcomes[pWins + rWins];
+  if (!desiredResult) return;
+  // Every move registers. The Reaper chooses the counter corresponding to
+  // this match's preselected difficulty outcome.
+  const beatenBy = {rock:'paper',paper:'scythe',scythe:'rock'};
+  const beats = {rock:'scythe',paper:'rock',scythe:'paper'};
+  const comp = desiredResult === 'win' ? beats[player] : beatenBy[player];
 
-  resultEl.style.display = "block";
+  resultEl.style.display = 'block';
+  if (desiredResult === 'win') pWins++;
+  else rWins++;
 
-  if (res === "draw"){
-    resultEl.innerHTML = `You chose <b>${player}</b>, Reaper chose <b>${comp}</b> — <b>Draw</b>. Play again.`;
-    return;
-  }
-
-  if (res === "win") { pWins++; }
-  else { rWins++; }
-
-  resultEl.innerHTML = `You chose <b>${player}</b>, Reaper chose <b>${comp}</b> — ` +
-    (res === "win" ? "<b>You win the round.</b>" : "<b>Reaper wins the round.</b>");
+  resultEl.textContent = 'You chose '+player+', Reaper chose '+comp+' — '+
+    (desiredResult === 'win' ? 'You win the round.' : 'Reaper wins the round.');
 
   if (pWins === 2 || rWins === 2){
     rpsResolved = true;
-    const who = (pWins === 2) ? "🔥 You win — the Reaper grants you passage!" : "💀 The Reaper claims victory.";
-    resultEl.innerHTML += `<br>${who}`;
+    if(pWins === 2) STPAchievements.unlock('reaper');
+    resultEl.textContent += pWins === 2
+      ? ' ★ LEGENDARY VICTORY! The Reaper grants you passage!'
+      : ' 💀 The Reaper claims victory. Passage granted.';
     setTimeout(() => {
       if (!rpsResolved || game.style.display === 'none') return;
       user.lastSin = 'guest';
@@ -384,10 +481,9 @@ function resolveRound(player){
       user.allowedFeatures = ['landing', 'confess', 'view_all_sins', 'view_redemption'];
       saveUser();
       goToLanding();
-    }, 1100);
+    }, 1800);
     return;
   }
-
   round++;
   updateHUD();
 }
@@ -518,6 +614,7 @@ updateHUD();
         accounts.push({email, salt:base64(salt), hash, createdAt:new Date().toISOString()});
         localStorage.setItem(accountsKey, JSON.stringify(accounts));
         grantAccess({type:'account', email});
+        STPAchievements.unlock('initiated');
       }else{
         if(!existing) throw new Error('invalid-login');
         const hash = await hashPassword(password, bytes(existing.salt));
